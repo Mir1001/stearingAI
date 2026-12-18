@@ -1,0 +1,22 @@
+allprojects {
+    group = "rri"
+    version = "1.0"
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = 17
+    }
+}
+
+tasks.register("run") {
+    dependsOn(":desktop:run")
+}
+
+tasks.register("web") {
+    dependsOn(":html:gdx_teavm_web_js_run")
+}

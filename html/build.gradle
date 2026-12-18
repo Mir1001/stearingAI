@@ -1,0 +1,57 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.github.xpenatan.gdx-teavm:gdx-teavm-plugin:1.7.1"
+    }
+}
+
+apply plugin: "com.github.xpenatan.gdx-teavm"
+
+dependencies {
+    implementation project(":core")
+}
+
+gdxTeaVM {
+    assets rootProject.file("assets")
+
+    webDefaults {
+        mainClass = "rri.steering.WebLauncher"
+        htmlTitle = "Steering — gdx-ai"
+        htmlWidth = 1280
+        htmlHeight = 760
+        obfuscated = false
+    }
+    js {
+        serverPort = 8091
+    }
+}
+
+project.afterEvaluate {
+    tasks.named("gdx_teavm_web_js_build").configure {
+        doLast {
+        def index = layout.buildDirectory.file("dist/js/webapp/index.html").get().asFile
+        def text = index.getText("UTF-8")
+        def fit = '''
+        <script>
+            function fitCanvas() {
+                var canvas = document.getElementById("canvas");
+                if (!canvas || !canvas.width || !canvas.height) return;
+                var scale = Math.min(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
+                canvas.style.width = Math.floor(canvas.width * scale) + "px";
+                canvas.style.height = Math.floor(canvas.height * scale) + "px";
+            }
+            window.addEventListener("resize", fitCanvas);
+            fitCanvas();
+            setTimeout(fitCanvas, 50);
+        </script>
+        '''
+        text = text.replace("background: #000;", "background: #fff;")
+        text = text.replace(
+                '<script type="text/javascript" charset="utf-8" src="app.js"></script>',
+                fit + '\n        <script type="text/javascript" charset="utf-8" src="app.js"></script>')
+        index.write(text, "UTF-8")
+        }
+    }
+}

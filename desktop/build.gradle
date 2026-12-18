@@ -1,0 +1,20 @@
+plugins {
+    id "application"
+}
+
+dependencies {
+    implementation project(":core")
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+application {
+    mainClass = "rri.steering.DesktopLauncher"
+}
+
+tasks.named("run", JavaExec) {
+    workingDir = rootProject.file("assets")
+    if (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("mac")) {
+        jvmArgs "-XstartOnFirstThread"
+    }
+}
