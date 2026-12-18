@@ -109,7 +109,7 @@ public final class Scenes {
     private static void pursue(Scene scene) {
         SteeringAgent quarry = wanderingTarget(scene, scene.width * 0.62f, scene.height * 0.58f, 70f);
         SteeringAgent pursuer = agent(scene, scene.width * 0.25f, scene.height * 0.3f);
-        pursuer.color.set(0.35f, 0.72f, 0.95f, 1f);
+        pursuer.color.set(0.1f, 0.42f, 0.95f, 1f);
         pursuer.maxLinearSpeed = 180f;
         pursuer.maxLinearAcceleration = 320f;
         pursuer.wrap = true;
@@ -122,7 +122,7 @@ public final class Scenes {
     private static void evade(Scene scene) {
         SteeringAgent threat = wanderingTarget(scene, scene.width * 0.35f, scene.height * 0.45f, 95f);
         SteeringAgent evader = agent(scene, scene.width * 0.55f, scene.height * 0.62f);
-        evader.color.set(0.55f, 0.85f, 0.7f, 1f);
+        evader.color.set(0.05f, 0.65f, 0.28f, 1f);
         evader.maxLinearSpeed = 170f;
         evader.maxLinearAcceleration = 340f;
         evader.wrap = true;
@@ -237,12 +237,12 @@ public final class Scenes {
                 if (clear) break;
             }
             SteeringAgent boid = agent(scene, x, y);
-            boid.boundingRadius = 9f;
+            boid.boundingRadius = 12f;
             boid.maxLinearSpeed = 120f;
             boid.maxLinearAcceleration = 280f;
             boid.linearVelocity.set(MathUtils.random(-40f, 40f), MathUtils.random(-40f, 40f));
             if (!boid.linearVelocity.isZero(1f)) boid.orientation = boid.vectorToAngle(boid.linearVelocity);
-            boid.color.fromHsv(MathUtils.random(360f), 0.55f, 0.95f);
+            boid.color.fromHsv(MathUtils.random(360f), 0.88f, 0.78f);
             boids.add(boid);
         }
 
@@ -280,8 +280,8 @@ public final class Scenes {
         for (int i = 0; i < lanes; i++) {
             float yLeft = bottom + i * gap;
             float yRight = yLeft + (i % 2 == 0 ? 0f : 26f);
-            cars.add(patrol(scene, leftX, yLeft, rightX, new Color(0.35f, 0.72f, 0.95f, 1f)));
-            cars.add(patrol(scene, rightX, yRight, leftX, new Color(0.45f, 0.82f, 0.55f, 1f)));
+            cars.add(patrol(scene, leftX, yLeft, rightX, new Color(0.1f, 0.42f, 0.95f, 1f)));
+            cars.add(patrol(scene, rightX, yRight, leftX, new Color(0.05f, 0.62f, 0.22f, 1f)));
         }
 
         for (int i = 0; i < cars.size; i++) {
@@ -343,7 +343,7 @@ public final class Scenes {
 
         SteeringAgent car = agent(scene, x, y);
         car.color.set(color);
-        car.boundingRadius = 16f;
+        car.boundingRadius = 21f;
         car.drawRadius = true;
         car.maxLinearSpeed = 150f;
         car.maxLinearAcceleration = 420f;
@@ -368,12 +368,12 @@ public final class Scenes {
 
     private static void interpose(Scene scene) {
         SteeringAgent a = wanderingTarget(scene, scene.width * 0.3f, scene.height * 0.62f, 60f);
-        a.color.set(0.95f, 0.55f, 0.25f, 1f);
+        a.color.set(0.95f, 0.35f, 0.05f, 1f);
         SteeringAgent b = wanderingTarget(scene, scene.width * 0.72f, scene.height * 0.4f, 50f);
-        b.color.set(0.95f, 0.78f, 0.3f, 1f);
+        b.color.set(0.92f, 0.58f, 0.02f, 1f);
 
         SteeringAgent guard = agent(scene, scene.width * 0.5f, scene.height * 0.25f);
-        guard.color.set(0.4f, 0.65f, 0.98f, 1f);
+        guard.color.set(0.1f, 0.42f, 0.95f, 1f);
         guard.maxLinearSpeed = 210f;
         guard.maxLinearAcceleration = 420f;
         Interpose<Vector2> interpose = new Interpose<>(guard, a, b);
@@ -418,8 +418,8 @@ public final class Scenes {
         target.position.set(x, y);
         target.marker = SteeringAgent.Marker.TARGET;
         target.draggable = true;
-        target.boundingRadius = 12f;
-        target.color.set(0.96f, 0.48f, 0.30f, 1f);
+        target.boundingRadius = 16f;
+        target.color.set(0.95f, 0.3f, 0.05f, 1f);
         scene.agents.add(target);
         return target;
     }

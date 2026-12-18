@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.List;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -95,11 +96,27 @@ public class SteeringDemo extends ApplicationAdapter {
         Label hint = new Label("Klik na seznam ali tipke ↑ ↓, 1–9 in 0.", hintStyle);
         hint.setWrap(true);
 
+        Label speedLabel = new Label(speedText(scene.timeScale), hintStyle);
+        Slider.SliderStyle sliderStyle = new Slider.SliderStyle();
+        sliderStyle.background = skin.newDrawable("slider-bg", Color.WHITE);
+        sliderStyle.knob = skin.newDrawable("slider-knob", Color.WHITE);
+        Slider speed = new Slider(0.2f, 2f, 0.05f, false, sliderStyle);
+        speed.setValue(scene.timeScale);
+        speed.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, com.badlogic.gdx.scenes.scene2d.Actor actor) {
+                scene.timeScale = speed.getValue();
+                speedLabel.setText(speedText(scene.timeScale));
+            }
+        });
+
         Table sidebar = new Table();
         sidebar.top().pad(16f, 16f, 14f, 16f);
         sidebar.add(new Label("Steering", titleStyle)).left().row();
         sidebar.add(new Label("gdx-ai", hintStyle)).left().padBottom(12f).row();
         sidebar.add(scroll).grow().row();
+        sidebar.add(speedLabel).left().padTop(12f).row();
+        sidebar.add(speed).growX().height(22f).padTop(4f).row();
         sidebar.add(helpLabel).width(SIDEBAR - 36f).padTop(14f).row();
         sidebar.add(hint).width(SIDEBAR - 36f).padTop(8f);
 
@@ -140,9 +157,10 @@ public class SteeringDemo extends ApplicationAdapter {
         stage.act(delta);
 
         if (scene.width > 1f && scene.height > 1f) {
-            GdxAI.getTimepiece().update(delta);
+            float scaled = delta * scene.timeScale;
+            GdxAI.getTimepiece().update(scaled);
             trackMouse();
-            scene.update(delta);
+            scene.update(scaled);
         }
 
         Gdx.gl.glClearColor(1f, 1f, 1f, 1f);
@@ -157,10 +175,7 @@ public class SteeringDemo extends ApplicationAdapter {
         shapes.setColor(0.94f, 0.95f, 0.96f, 1f);
         shapes.rect(scene.width, 0f, SIDEBAR, scene.height);
         scene.drawFilled(shapes);
-        shapes.end();
-
-        shapes.begin(ShapeType.Line);
-        scene.drawLines(shapes);
+        scene.drawStrokes(shapes);
         shapes.end();
 
         stage.draw();
@@ -193,6 +208,9 @@ public class SteeringDemo extends ApplicationAdapter {
         titleFont.getData().setScale(1.35f);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         titleFont.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        // Širina 0 pri presledku se raztegne na xadvance in pobere sosednji znak iz atlasa.
+        hideSpace(font);
+        hideSpace(titleFont);
         skin.add("default-font", font);
         skin.add("title-font", titleFont);
 
@@ -201,7 +219,32 @@ public class SteeringDemo extends ApplicationAdapter {
         pixmap.fill();
         skin.add("white", new Texture(pixmap));
         pixmap.dispose();
+
+        Pixmap track = new Pixmap(4, 6, Pixmap.Format.RGBA8888);
+        track.setColor(0.62f, 0.66f, 0.72f, 1f);
+        track.fill();
+        skin.add("slider-bg", new Texture(track));
+        track.dispose();
+
+        Pixmap knob = new Pixmap(18, 18, Pixmap.Format.RGBA8888);
+        knob.setColor(0.1f, 0.4f, 0.78f, 1f);
+        knob.fillCircle(9, 9, 8);
+        skin.add("slider-knob", new Texture(knob));
+        knob.dispose();
         return skin;
+    }
+
+    private static void hideSpace(BitmapFont font) {
+        BitmapFont.Glyph space = font.getData().getGlyph(' ');
+        if (space == null) return;
+        space.u = space.u2 = (space.u + space.u2) * 0.5f;
+        space.v = space.v2 = (space.v + space.v2) * 0.5f;
+        space.width = 0;
+        space.height = 0;
+    }
+
+    private static String speedText(float scale) {
+        return "Hitrost " + Math.round(scale * 100f) + " %";
     }
 
     private void selectRelative(int delta) {

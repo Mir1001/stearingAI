@@ -19,11 +19,11 @@ public class SteeringAgent implements Steerable<Vector2>, Location<Vector2> {
 
     public final Vector2 position = new Vector2();
     public final Vector2 linearVelocity = new Vector2();
-    public final Color color = new Color(0.35f, 0.72f, 0.95f, 1f);
+    public final Color color = new Color(0.1f, 0.42f, 0.95f, 1f);
 
     public float orientation;
     public float angularVelocity;
-    public float boundingRadius = 14f;
+    public float boundingRadius = 18f;
     public boolean tagged;
     public boolean independentFacing;
     public boolean wrap;
